@@ -7,7 +7,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     const base = import.meta.env.BASE_URL || '/';
     const swUrl = `${base.endsWith('/') ? base : `${base}/`}sw.js`;
-    navigator.serviceWorker.register(swUrl).catch((err) => {
+    navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' }).catch((err) => {
       console.warn('Service worker registration failed:', err);
     });
   });
