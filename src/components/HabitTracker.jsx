@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useAppContext } from '../context/AppContext';
 import './HabitTracker.css';
@@ -48,6 +48,7 @@ const HabitTracker = () => {
   const [routines, setRoutines] = useState([]);
   const [visibleUids, setVisibleUids] = useState(null); // null = not loaded yet
   const [showModal, setShowModal] = useState(false);
+  const modalTitleId = useId();
 
   const loadVisibleFromStorage = useCallback((loadedRoutines) => {
     try {
@@ -113,14 +114,24 @@ const HabitTracker = () => {
   const visibleRoutines = routines.filter(r => visibleUids.includes(r.uid));
   const count = visibleRoutines.length;
 
-  const sqSize = count <= 3 ? 26 : count <= 5 ? 22 : 18;
-  const dateFs = count <= 3 ? '0.6rem' : count <= 5 ? '0.55rem' : '0.5rem';
+  const sqSize = count <= 3 ? 26 : count === 4 ? 22 : 20;
+  const dateFs = count <= 3 ? '0.6rem' : count === 4 ? '0.55rem' : '0.52rem';
+  const rowGap = count >= 5 ? '0.45rem' : '0.65rem';
+  const itemGap = count >= 5 ? '0.18rem' : '0.25rem';
 
   const has7DayStreak = (routine) =>
     DATES.every(d => routine.history && routine.history[d.key]);
 
   return (
-    <div className="habit-tracker" style={{ '--sq': `${sqSize}px`, '--date-fs': dateFs }}>
+    <div
+      className="habit-tracker"
+      style={{
+        '--sq': `${sqSize}px`,
+        '--date-fs': dateFs,
+        '--ht-gap': rowGap,
+        '--ht-item-gap': itemGap,
+      }}
+    >
       <div className="habit-list">
         {visibleRoutines.length === 0 && (
           <p className="text-muted" style={{ textAlign: 'center', margin: '1.5rem 0', fontSize: '0.8rem' }}>
@@ -163,42 +174,60 @@ const HabitTracker = () => {
         })}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.4rem' }}>
-        <button className="edit-btn" onClick={() => setShowModal(true)}>{t.habits.configure}</button>
+      <div className="habit-tracker-actions">
+        <button type="button" className="edit-btn" onClick={() => setShowModal(true)}>
+          {t.habits.configure}
+        </button>
       </div>
 
       {/* ── Modal ── */}
       {showModal && createPortal(
         <div className="ht-modal-overlay" onClick={closeModal}>
-          <div className="ht-modal" onClick={e => e.stopPropagation()}>
+          <div
+            className="ht-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={modalTitleId}
+            onClick={e => e.stopPropagation()}
+          >
             <div className="ht-modal-header">
-              <h3 className="ht-modal-title">{t.habits.modalTitle}</h3>
-              <button className="modal-close-btn" onClick={closeModal} aria-label={t.todo.close}>✕</button>
+              <div className="ht-modal-title-group">
+                <h3 id={modalTitleId} className="ht-modal-title">{t.habits.modalTitle}</h3>
+                <span className="ht-modal-count">{visibleUids.length}/5</span>
+              </div>
+              <button type="button" className="modal-close-btn" onClick={closeModal} aria-label={t.todo.close}>✕</button>
             </div>
 
             {routines.length === 0 ? (
-              <p className="text-muted" style={{ textAlign: 'center', margin: '2rem 0', fontSize: '0.9rem' }}>
+              <p className="text-muted ht-modal-empty">
                 {t.habits.emptyModal}
               </p>
             ) : (
-              <ul className="ht-modal-list" style={{ marginTop: '1rem' }}>
-                {routines.map(routine => (
-                  <li key={routine.uid} className="ht-modal-item">
-                    <span className="ht-modal-habit-name">
-                      {routine.emoji} {routine.title}
-                    </span>
-                    <div
-                      className={`ht-toggle ${visibleUids.includes(routine.uid) ? 'on' : ''}`}
-                      onClick={() => toggleVisibility(routine.uid)}
-                    >
-                      <div className="ht-toggle-thumb" />
-                    </div>
-                  </li>
-                ))}
+              <ul className="ht-modal-list">
+                {routines.map(routine => {
+                  const isVisible = visibleUids.includes(routine.uid);
+                  return (
+                    <li key={routine.uid} className="ht-modal-item">
+                      <span className="ht-modal-habit-name">
+                        {routine.emoji} {routine.title}
+                      </span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={isVisible}
+                        aria-label={routine.title}
+                        className={`ht-toggle ${isVisible ? 'on' : ''}`}
+                        onClick={() => toggleVisibility(routine.uid)}
+                      >
+                        <span className="ht-toggle-thumb" />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
 
-            <button className="ht-modal-done" onClick={closeModal}>{t.habits.done}</button>
+            <button type="button" className="ht-modal-done" onClick={closeModal}>{t.habits.done}</button>
           </div>
         </div>,
         document.body

@@ -1,21 +1,27 @@
 .habit-tracker {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: var(--ht-gap, 0.65rem);
   width: 100%;
-  overflow: hidden;
+  min-width: 0;
 }
 
 .habit-list {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: var(--ht-gap, 0.65rem);
 }
 
 .habit-item {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--ht-item-gap, 0.25rem);
+}
+
+.habit-tracker-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.15rem;
 }
 
 .habit-emoji {
@@ -80,7 +86,9 @@
   width: var(--sq, 22px);
   font-size: var(--date-fs, 0.55rem);
   color: var(--text-tertiary);
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   flex-shrink: 0;
@@ -109,6 +117,7 @@
 .ht-modal-overlay {
   position: fixed;
   inset: 0;
+  padding: 1rem;
   background: var(--overlay-bg);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -116,6 +125,7 @@
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  overscroll-behavior: contain;
   animation: overlayIn 0.18s ease;
 }
 
@@ -128,10 +138,15 @@
   background: var(--bg-secondary);
   border: 1px solid var(--border-strong);
   border-radius: 16px;
-  padding: 1.5rem;
+  padding: 1.35rem 1.4rem;
   min-width: 300px;
-  max-width: 380px;
+  max-width: 400px;
   width: 90vw;
+  max-height: min(74vh, 520px);
+  max-height: min(74dvh, 520px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: var(--shadow-lg), var(--glass-highlight);
 }
@@ -152,7 +167,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.2rem;
+  flex-shrink: 0;
+  margin-bottom: 0.75rem;
+}
+
+.ht-modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .ht-modal-title {
@@ -160,6 +182,23 @@
   font-size: 1.45rem;
   font-weight: 600;
   margin: 0;
+}
+
+.ht-modal-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.14rem 0.52rem;
+}
+
+.ht-modal-empty {
+  text-align: center;
+  margin: 2rem 0;
+  font-size: 0.9rem;
 }
 
 /* Shared close button style */
@@ -186,24 +225,143 @@
 }
 
 .ht-modal-list {
+  --scrollbar-thumb: rgba(255, 255, 255, 0.34);
+  --scrollbar-track: rgba(255, 255, 255, 0.04);
+  --scroll-shadow-color: rgba(0, 0, 0, 0.55);
+
   list-style: none;
-  padding: 0;
-  margin: 0 0 1.1rem;
+  padding: 0.1rem 0.55rem 0.1rem 0;
+  margin: 0 0 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 0.75rem;
+  container-type: scroll-state;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+body.light-theme .ht-modal-list {
+  --scrollbar-thumb: rgba(9, 9, 11, 0.38);
+  --scrollbar-track: rgba(9, 9, 11, 0.05);
+  --scroll-shadow-color: rgba(9, 9, 11, 0.14);
+}
+
+@supports not (scrollbar-color: auto) {
+  .ht-modal-list {
+    scrollbar-width: auto;
+  }
+
+  .ht-modal-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .ht-modal-list::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 999px;
+  }
+
+  .ht-modal-list::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+}
+
+.ht-modal-list::before,
+.ht-modal-list::after {
+  content: '';
+  display: block;
+  flex-shrink: 0;
+  position: sticky;
+  block-size: 0.9rem;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ht-modal-list::before {
+  inset-block-start: 0;
+  margin-block-end: -0.9rem;
+  background: radial-gradient(farthest-side at 50% 0, var(--scroll-shadow-color), transparent);
+}
+
+.ht-modal-list::after {
+  inset-block-end: 0;
+  margin-block-start: -0.9rem;
+  background: radial-gradient(farthest-side at 50% 100%, var(--scroll-shadow-color), transparent);
+}
+
+@container scroll-state(scrollable: block-start) {
+  .ht-modal-list::before {
+    opacity: 1;
+  }
+}
+
+@container scroll-state(scrollable: block-end) {
+  .ht-modal-list::after {
+    opacity: 1;
+  }
+}
+
+@supports not (container-type: scroll-state) {
+  .ht-modal-list::before,
+  .ht-modal-list::after {
+    animation: ht-show-shadow linear both;
+    animation-timeline: scroll();
+  }
+
+  .ht-modal-list::before {
+    animation-range: 0 1.5rem;
+  }
+
+  .ht-modal-list::after {
+    animation-direction: reverse;
+    animation-range: calc(100% - 1.5rem) 100%;
+  }
+}
+
+@keyframes ht-show-shadow {
+  to {
+    opacity: 1;
+  }
+}
+
+@supports not ((container-type: scroll-state) or (animation-timeline: scroll())) {
+  .ht-modal-list {
+    background:
+      linear-gradient(var(--bg-secondary) 30%, transparent) top / 100% 2rem no-repeat local,
+      linear-gradient(transparent, var(--bg-secondary) 70%) bottom / 100% 2rem no-repeat local,
+      radial-gradient(farthest-side at 50% 0, var(--scroll-shadow-color), transparent) top / 100% 0.85rem no-repeat,
+      radial-gradient(farthest-side at 50% 100%, var(--scroll-shadow-color), transparent) bottom / 100% 0.85rem no-repeat,
+      var(--bg-secondary);
+  }
 }
 
 .ht-modal-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.35rem 0;
+  gap: 0.75rem;
+  padding: 0.58rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ht-modal-item:last-of-type {
+  border-bottom: none;
 }
 
 .ht-modal-habit-name {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--text-primary);
+  line-height: 1.35;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* Toggle */
@@ -241,6 +399,7 @@
 }
 
 .ht-modal-done {
+  flex-shrink: 0;
   width: 100%;
   padding: 0.62rem;
   background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
@@ -268,8 +427,9 @@
   }
 
   .ht-modal {
-    width: 95vw;
-    max-height: 90vh;
-    overflow-y: auto;
+    width: 94vw;
+    max-height: min(82vh, 540px);
+    max-height: min(82dvh, 540px);
+    padding: 1.25rem;
   }
 }
