@@ -4,19 +4,10 @@
   height: 100%;
 }
 
-.page-header {
-  margin-bottom: 2rem;
-}
-
-.page-header h1 {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-}
-
 .dashboard-content {
   display: grid;
-  grid-template-columns: 350px 1fr 300px;
-  gap: 2rem;
+  grid-template-columns: 340px 1fr 310px;
+  gap: 1.75rem;
   flex: 1;
   height: 100%;
   overflow: hidden;
@@ -26,7 +17,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 2rem;
+  padding: 1.5rem;
   position: relative;
   min-height: 500px;
 }
@@ -34,60 +25,48 @@
 .widgets-container {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
   height: 100%;
   overflow-y: auto;
-  padding-right: 0.5rem;
-  /* Smooth snap so widgets align flush at top */
+  padding-right: 0.35rem;
   scroll-snap-type: y proximity;
 }
 
-/* Each direct child glass-panel snaps to top */
 .widgets-container > * {
   scroll-snap-align: start;
 }
 
-/* Custom scrollbar for widgets container to prevent page scroll */
-.widgets-container::-webkit-scrollbar {
-  width: 4px;
-}
-.widgets-container::-webkit-scrollbar-track {
-  background: transparent;
-}
-.widgets-container::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 4px;
-}
-
 .widget {
-  padding: 1.5rem;
+  padding: 1.35rem 1.4rem;
 }
 
 .widget h2 {
-  font-size: 1.25rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.65rem;
   border-bottom: 1px solid var(--border);
 }
 
 .nav-arrow {
   background: none;
   border: none;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   color: var(--text-secondary);
   cursor: pointer;
   padding: 0 0.5rem;
-  transition: color 0.2s;
+  transition: color 0.2s ease;
 }
 
 .nav-arrow:hover {
   color: var(--accent);
 }
 
-
 .habit-tracker-container {
   flex: 1.2;
-  padding: 1rem 1.25rem;
+  padding: 1.2rem 1.3rem;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -95,7 +74,7 @@
 
 .notes-container-home {
   flex: 1;
-  padding: 1rem 1.25rem;
+  padding: 1.2rem 1.3rem;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -114,7 +93,6 @@
   }
 }
 
-/* ── Mobile ── */
 @media (max-width: 768px) {
   .home-page {
     height: auto;
@@ -128,14 +106,12 @@
     gap: 1rem;
   }
 
-  /* On mobile show silhouette but compact */
   .silhouette-container {
     min-height: 260px;
     padding: 0.5rem;
     order: 0;
   }
 
-  /* Left widgets (Todo) go below silhouette */
   .left-widgets {
     order: 1;
     height: auto;
@@ -143,7 +119,6 @@
     padding-right: 0;
   }
 
-  /* Right widgets (Habit + Notes) go last */
   .right-widgets {
     order: 2;
     height: auto;

@@ -10,14 +10,15 @@ const DEFAULT_SUBS = [
 ];
 
 const SubscriptionsWidget = () => {
-  const { showToast } = useAppContext();
-  const [subs, setSubs] = useState(() => {
+  const { showToast, t, syncRevision, syncSection } = useAppContext();
+  const readStoredSubs = () => {
     try {
       const raw = localStorage.getItem('subs-list');
       if (raw) return JSON.parse(raw);
     } catch {}
     return DEFAULT_SUBS;
-  });
+  };
+  const [subs, setSubs] = useState(readStoredSubs);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -30,6 +31,17 @@ const SubscriptionsWidget = () => {
   }, [subs]);
 
   useEffect(() => {
+    if (syncRevision === 0) return;
+    setSubs(readStoredSubs());
+  }, [syncRevision]);
+
+  const applyAndSync = (next) => {
+    setSubs(next);
+    localStorage.setItem('subs-list', JSON.stringify(next));
+    syncSection('subscriptions', { items: next });
+  };
+
+  useEffect(() => {
     if (!modalOpen) return;
     const onKey = (e) => { if (e.key === 'Escape') closeModal(); };
     window.addEventListener('keydown', onKey);
@@ -37,7 +49,7 @@ const SubscriptionsWidget = () => {
   }, [modalOpen]);
 
   const toggleActive = (id) => {
-    setSubs(prev => prev.map(s => s.id === id ? { ...s, active: !s.active } : s));
+    applyAndSync(subs.map(s => s.id === id ? { ...s, active: !s.active } : s));
   };
 
   const openModal = (sub = null) => {
@@ -62,25 +74,25 @@ const SubscriptionsWidget = () => {
     const numPrice = parseFloat(price) || 0;
     
     if (editingId) {
-      setSubs(prev => prev.map(s => 
+      applyAndSync(subs.map(s =>
         s.id === editingId ? { ...s, name, price: numPrice, active } : s
       ));
-      showToast('Подписка обновлена');
+      showToast(t.subs.updatedToast);
     } else {
-      setSubs(prev => [...prev, {
+      applyAndSync([...subs, {
         id: Date.now().toString(),
         name,
         price: numPrice,
         active
       }]);
-      showToast('Подписка добавлена');
+      showToast(t.subs.addedToast);
     }
     closeModal();
   };
 
   const deleteSub = (id) => {
-    setSubs(prev => prev.filter(s => s.id !== id));
-    showToast('Подписка удалена');
+    applyAndSync(subs.filter(s => s.id !== id));
+    showToast(t.subs.deletedToast);
     closeModal();
   };
 
@@ -89,13 +101,13 @@ const SubscriptionsWidget = () => {
   return (
     <div className="subs-widget">
       <div className="subs-header">
-        <h2>Подписки</h2>
-        <span className="subs-total">{total}€/мес</span>
+        <h2>{t.subs.title}</h2>
+        <span className="subs-total">{total}€{t.subs.perMonth}</span>
       </div>
 
       <div className="subs-list">
         {subs.length === 0 ? (
-          <p className="text-muted" style={{fontSize: '0.85rem'}}>Нет активных подписок</p>
+          <p className="text-muted" style={{fontSize: '0.85rem'}}>{t.subs.empty}</p>
         ) : (
           subs.map(sub => (
             <div key={sub.id} className={`subs-item ${!sub.active ? 'inactive' : ''}`}>
@@ -110,27 +122,27 @@ const SubscriptionsWidget = () => {
                   <span className="subs-name">{sub.name}</span>
                   <span className="subs-price">{sub.price}€</span>
                 </div>
-                <button className="subs-inline-edit">edit</button>
+                <button className="subs-inline-edit">{t.subs.edit}</button>
               </div>
             </div>
           ))
         )}
       </div>
 
-      <button className="subs-add-btn" onClick={() => openModal(null)}>+ Добавить</button>
+      <button className="subs-add-btn" onClick={() => openModal(null)}>{t.subs.add}</button>
 
       {modalOpen && createPortal(
         <div className="subs-modal-overlay" onClick={closeModal}>
           <div className="subs-modal" onClick={e => e.stopPropagation()}>
             <div className="subs-modal-header">
-              <h3 className="subs-modal-title">{editingId ? 'Изменить подписку' : 'Новая подписка'}</h3>
+              <h3 className="subs-modal-title">{editingId ? t.subs.modalEdit : t.subs.modalNew}</h3>
               <button className="modal-close-btn" onClick={closeModal}>✕</button>
             </div>
             
             <div className="subs-modal-body">
               <input 
                 type="text" 
-                placeholder="Название"
+                placeholder={t.subs.namePlaceholder}
                 value={name} 
                 onChange={e => setName(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && saveSub()}
@@ -138,7 +150,7 @@ const SubscriptionsWidget = () => {
               />
               <input 
                 type="number" 
-                placeholder="Цена (€)"
+                placeholder={t.subs.pricePlaceholder}
                 value={price} 
                 onChange={e => setPrice(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && saveSub()}
@@ -148,10 +160,10 @@ const SubscriptionsWidget = () => {
 
             <div className="subs-modal-footer">
               {editingId && (
-                <button className="subs-btn-delete" onClick={() => deleteSub(editingId)}>Удалить</button>
+                <button className="subs-btn-delete" onClick={() => deleteSub(editingId)}>{t.subs.delete}</button>
               )}
               <div style={{flex: 1}}></div>
-              <button className="subs-btn-save" onClick={saveSub}>Сохранить</button>
+              <button className="subs-btn-save" onClick={saveSub}>{t.subs.save}</button>
             </div>
           </div>
         </div>,

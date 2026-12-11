@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { useAppContext } from '../context/AppContext';
 import './NotesWidget.css';
 
+const MAX_NOTE_LEN = 140;
+
 const DEFAULT_NOTES = [
   "Пить 2 литра воды каждый день",
   "Не забывать про SPF перед выходом",
@@ -22,7 +24,7 @@ function loadNotes() {
 }
 
 const NotesWidget = () => {
-  const { showToast } = useAppContext();
+  const { showToast, t, syncRevision, syncSection } = useAppContext();
   const [notes, setNotes]           = useState(loadNotes);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [transKey, setTransKey]     = useState(0);   // forces animation replay
@@ -33,10 +35,15 @@ const NotesWidget = () => {
   const timerRef   = useRef(null);
   const timeoutRef = useRef(null);
 
-  // Persist
+  // Persist locally on changes & reload on cloud sync
   useEffect(() => {
     localStorage.setItem('notes-list', JSON.stringify(notes));
   }, [notes]);
+
+  useEffect(() => {
+    if (syncRevision === 0) return;
+    setNotes(loadNotes());
+  }, [syncRevision]);
 
   // Clamp index when list shrinks
   useEffect(() => {
@@ -92,23 +99,33 @@ const NotesWidget = () => {
 
   // Modal helpers
   const openModal  = () => { setEditNotes([...notes]); setShowModal(true); };
-  const closeModal = () => { setNotes(editNotes.filter(n => n.trim() !== '')); setShowModal(false); };
+  const closeModal = () => {
+    const cleaned = editNotes.map(n => n.slice(0, MAX_NOTE_LEN)).filter(n => n.trim() !== '');
+    setNotes(cleaned);
+    localStorage.setItem('notes-list', JSON.stringify(cleaned));
+    syncSection('notes', { items: cleaned });
+    setShowModal(false);
+  };
 
   const updateEditNote = (i, val) =>
-    setEditNotes(prev => prev.map((n, idx) => idx === i ? val : n));
+    setEditNotes(prev => prev.map((n, idx) => idx === i ? val.slice(0, MAX_NOTE_LEN) : n));
   const deleteEditNote = (i) =>
     setEditNotes(prev => prev.filter((_, idx) => idx !== i));
   const addEditNote    = () => {
     setEditNotes(prev => [...prev, '']);
-    showToast('Новая заметка добавлена');
+    showToast(t.notes.addedToast);
   };
 
   return (
     <div className="notes-container">
-      <h3 className="notes-title">Notes</h3>
+      <h3 className="notes-title">{t.notes.title}</h3>
 
       <div className="notes-box">
-        <button className="nav-arrow" onClick={handlePrev}>&lt;</button>
+        <button type="button" className="nav-arrow" onClick={handlePrev} aria-label="Previous note">
+          <svg width="16" height="26" viewBox="0 0 16 26" fill="none" aria-hidden="true">
+            <path d="M11 2 L5.5 13 L11 24" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
 
         <div className="notes-content">
           {notes.length > 0 ? (
@@ -124,15 +141,19 @@ const NotesWidget = () => {
               );
             })
           ) : (
-            <p className="notes-empty">Нет заметок — добавь через edit</p>
+            <p className="notes-empty">{t.notes.empty}</p>
           )}
         </div>
 
-        <button className="nav-arrow" onClick={handleNext}>&gt;</button>
+        <button type="button" className="nav-arrow" onClick={handleNext} aria-label="Next note">
+          <svg width="16" height="26" viewBox="0 0 16 26" fill="none" aria-hidden="true">
+            <path d="M5 2 L10.5 13 L5 24" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-        <button className="notes-edit-btn" onClick={openModal}>edit</button>
+        <button className="notes-edit-btn" onClick={openModal}>{t.notes.edit}</button>
       </div>
 
       {/* ── Edit Modal ── */}
@@ -140,10 +161,10 @@ const NotesWidget = () => {
         <div className="notes-modal-overlay" onClick={closeModal}>
           <div className="notes-modal" onClick={e => e.stopPropagation()}>
             <div className="notes-modal-header">
-              <h3 className="notes-modal-title">Заметки</h3>
-              <button className="modal-close-btn" onClick={closeModal} aria-label="Закрыть">✕</button>
+              <h3 className="notes-modal-title">{t.notes.modalTitle}</h3>
+              <button className="modal-close-btn" onClick={closeModal} aria-label={t.todo.close}>✕</button>
             </div>
-            <p className="notes-modal-sub">Добавляй, редактируй или удаляй</p>
+            <p className="notes-modal-sub">{t.notes.modalSub}</p>
 
             <ul className="notes-modal-list">
               {editNotes.map((note, i) => (
@@ -152,24 +173,26 @@ const NotesWidget = () => {
                   <input
                     className="notes-modal-input"
                     value={note}
+                    maxLength={MAX_NOTE_LEN}
                     onChange={e => updateEditNote(i, e.target.value)}
-                    placeholder="Текст заметки..."
+                    placeholder={t.notes.placeholder}
                     autoFocus={note === '' && i === editNotes.length - 1}
                   />
+                  <span className="notes-char-count">{note.length}/{MAX_NOTE_LEN}</span>
                   <button
                     className="notes-modal-delete"
                     onClick={() => deleteEditNote(i)}
-                    title="Удалить"
+                    title={t.notes.delete}
                   >✕</button>
                 </li>
               ))}
             </ul>
 
             <button className="notes-modal-add" onClick={addEditNote}>
-              + Добавить заметку
+              {t.notes.add}
             </button>
             <button className="notes-modal-done" onClick={closeModal}>
-              Готово
+              {t.notes.done}
             </button>
           </div>
         </div>,

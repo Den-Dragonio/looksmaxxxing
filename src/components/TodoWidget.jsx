@@ -6,19 +6,18 @@ import './TodoWidget.css';
 const MAX_TITLE_LEN = 80;
 const MAX_DESC_LEN  = 300;
 
-const PRIORITY_CONFIG = {
-  none:   { label: 'Без приоритета', color: 'transparent', dot: '⚪' },
-  low:    { label: 'Низкий',  color: '#22c55e', dot: '🟢' },
-  medium: { label: 'Средний', color: '#f59e0b', dot: '🟡' },
-  high:   { label: 'Высокий', color: '#ef4444', dot: '🔴' },
-};
-
 // Higher priority = lower sort number
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2, none: 3 };
 
 const TodoWidget = () => {
-  const { showToast } = useAppContext();
-  const [todos, setTodos] = useState(() => {
+  const { showToast, language, t, syncRevision, syncSection } = useAppContext();
+  const PRIORITY_CONFIG = {
+    none:   { label: t.todo.priorities.none,   color: 'var(--text-secondary)', dotColor: 'rgba(152, 147, 139, 0.5)' },
+    low:    { label: t.todo.priorities.low,    color: '#4ade80', dotColor: '#4ade80' },
+    medium: { label: t.todo.priorities.medium, color: '#e5b567', dotColor: '#e5b567' },
+    high:   { label: t.todo.priorities.high,   color: '#e06c75', dotColor: '#e06c75' },
+  };
+  const readStoredTodos = () => {
     try {
       const saved = localStorage.getItem('looksmaxxing_todos');
       if (saved) {
@@ -27,7 +26,20 @@ const TodoWidget = () => {
       }
     } catch (e) {}
     return [];
-  });
+  };
+  const [todos, setTodos] = useState(readStoredTodos);
+
+  useEffect(() => {
+    if (syncRevision === 0) return;
+    setTodos(readStoredTodos());
+  }, [syncRevision]);
+
+  const updateTodosAndSync = (updater) => {
+    const next = typeof updater === 'function' ? updater(todos) : updater;
+    setTodos(next);
+    localStorage.setItem('looksmaxxing_todos', JSON.stringify(next));
+    syncSection('todos', { items: next });
+  };
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -40,11 +52,7 @@ const TodoWidget = () => {
 
   const [draggedId, setDraggedId] = useState(null);
 
-  // Note: Initial load is now done synchronously in useState to avoid StrictMode bugs
-  // Save
-  useEffect(() => {
-    localStorage.setItem('looksmaxxing_todos', JSON.stringify(todos));
-  }, [todos]);
+
 
   const openAddModal = () => {
     setEditingId(null);
@@ -81,14 +89,14 @@ const TodoWidget = () => {
     const desc = draftDesc.trim().slice(0, MAX_DESC_LEN);
 
     if (editingId) {
-      setTodos(prev => prev.map(t =>
-        t.id === editingId
-          ? { ...t, text, desc, deadline: draftDeadline, priority: draftPriority }
-          : t
+      updateTodosAndSync(prev => prev.map(tItem =>
+        tItem.id === editingId
+          ? { ...tItem, text, desc, deadline: draftDeadline, priority: draftPriority }
+          : tItem
       ));
-      showToast('Задача обновлена');
+      showToast(t.todo.updatedToast);
     } else {
-      setTodos(prev => [
+      updateTodosAndSync(prev => [
         ...prev,
         {
           id: Date.now().toString(),
@@ -99,15 +107,15 @@ const TodoWidget = () => {
           done: false,
         },
       ]);
-      showToast('Задача добавлена');
+      showToast(t.todo.addedToast);
     }
     closeModal();
   };
 
   const handleDelete = () => {
     if (editingId) {
-      setTodos(prev => prev.filter(t => t.id !== editingId));
-      showToast('Задача удалена');
+      updateTodosAndSync(prev => prev.filter(item => item.id !== editingId));
+      showToast(t.todo.deletedToast);
     }
     closeModal();
   };
@@ -130,7 +138,7 @@ const TodoWidget = () => {
   const handleDrop = (e, targetStatus) => {
     e.preventDefault();
     if (!draggedId) return;
-    setTodos(prev => prev.map(t => t.id === draggedId ? { ...t, done: targetStatus } : t));
+    updateTodosAndSync(prev => prev.map(t => t.id === draggedId ? { ...t, done: targetStatus } : t));
     setDraggedId(null);
   };
 
@@ -170,7 +178,9 @@ const TodoWidget = () => {
         </div>
         {todo.desc && <span className="todo-desc">{todo.desc}</span>}
         {todo.deadline && (
-          <span className="todo-deadline">📅 {new Date(todo.deadline).toLocaleDateString('ru-RU')}</span>
+          <span className="todo-deadline">
+            {new Date(todo.deadline).toLocaleDateString(language === 'en' ? 'en-US' : 'ru-RU')}
+          </span>
         )}
       </div>
     </div>
@@ -178,7 +188,7 @@ const TodoWidget = () => {
 
   return (
     <div className="widget todo-widget">
-      <h2>To-Do</h2>
+      <h2>{t.todo.title}</h2>
 
       <div className="todo-splits">
         {/* PENDING */}
@@ -189,17 +199,17 @@ const TodoWidget = () => {
         >
           <div className="todo-list custom-scrollbar">
             {pendingTodos.length === 0 ? (
-              <p className="text-muted todo-empty">Нет активных задач</p>
+              <p className="text-muted todo-empty">{t.todo.noPending}</p>
             ) : (
               pendingTodos.map(todo => <TodoCard key={todo.id} todo={todo} isDone={false} />)
             )}
           </div>
           <button className="action-button add-todo-btn" onClick={openAddModal}>
-            + Добавить
+            {t.todo.addBtn}
           </button>
         </div>
 
-        <div className="todo-divider"><span>Выполненные</span></div>
+        <div className="todo-divider"><span>{t.todo.doneDivider}</span></div>
 
         {/* DONE */}
         <div
@@ -209,7 +219,7 @@ const TodoWidget = () => {
         >
           <div className="todo-list custom-scrollbar">
             {doneTodos.length === 0 ? (
-              <p className="text-muted todo-empty">Нет выполненных</p>
+              <p className="text-muted todo-empty">{t.todo.noDone}</p>
             ) : (
               doneTodos.map(todo => <TodoCard key={todo.id} todo={todo} isDone={true} />)
             )}
@@ -222,8 +232,8 @@ const TodoWidget = () => {
         <div className="todo-modal-overlay" onClick={closeModal}>
           <div className="todo-modal" onClick={e => e.stopPropagation()}>
             <div className="todo-modal-header">
-              <h3 className="todo-modal-title">{editingId ? 'Редактировать' : 'Новая задача'}</h3>
-              <button className="modal-close-btn" onClick={closeModal}>✕</button>
+              <h3 className="todo-modal-title">{editingId ? t.todo.modalEdit : t.todo.modalNew}</h3>
+              <button className="modal-close-btn" onClick={closeModal} aria-label={t.todo.close}>✕</button>
             </div>
 
             <div className="todo-modal-body">
@@ -233,7 +243,7 @@ const TodoWidget = () => {
                   ref={inputRef}
                   type="text"
                   className="todo-input"
-                  placeholder="Название задачи"
+                  placeholder={t.todo.titlePlaceholder}
                   value={draftText}
                   maxLength={MAX_TITLE_LEN}
                   onChange={e => setDraftText(e.target.value)}
@@ -246,7 +256,7 @@ const TodoWidget = () => {
               <div className="form-group">
                 <textarea
                   className="todo-input todo-textarea"
-                  placeholder="Описание (необязательно)"
+                  placeholder={t.todo.descPlaceholder}
                   value={draftDesc}
                   maxLength={MAX_DESC_LEN}
                   rows={3}
@@ -266,7 +276,8 @@ const TodoWidget = () => {
                     style={{ '--p-color': cfg.color }}
                     onClick={() => setDraftPriority(key)}
                   >
-                    {cfg.dot} {cfg.label}
+                    <span className="priority-dot" style={{ backgroundColor: cfg.dotColor }} />
+                    <span>{cfg.label}</span>
                   </button>
                 ))}
               </div>
@@ -283,11 +294,11 @@ const TodoWidget = () => {
 
             <div className="todo-modal-footer">
               {editingId ? (
-                <button className="todo-btn-delete" onClick={handleDelete}>Удалить</button>
+                <button className="todo-btn-delete" onClick={handleDelete}>{t.todo.delete}</button>
               ) : (
                 <div style={{ flex: 1 }} />
               )}
-              <button className="todo-btn-save" onClick={handleSave}>Сохранить</button>
+              <button className="todo-btn-save" onClick={handleSave}>{t.todo.save}</button>
             </div>
           </div>
         </div>,

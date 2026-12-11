@@ -3,6 +3,29 @@
   flex-direction: column;
   gap: 1rem;
   height: 100%;
+  padding: 1.35rem;
+}
+
+.pm-sort-btn {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.pm-sort-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+
+.pm-sort-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
 }
 
 .purchases-table {
@@ -10,24 +33,27 @@
   border-collapse: collapse;
 }
 
-.purchases-table th, 
+.purchases-table th,
 .purchases-table td {
-  padding: 0.75rem;
+  padding: 0.72rem 0.65rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
+  font-variant-numeric: tabular-nums;
 }
 
 .purchases-table th {
-  color: var(--text-secondary);
-  font-weight: 500;
-  font-size: 0.875rem;
+  color: var(--text-tertiary);
+  font-weight: 600;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 /* Drag and Drop & List Styles */
 .droppable-area {
-  border: 2px dashed transparent;
-  transition: all 0.2s;
-  border-radius: 8px;
+  border: 1.5px dashed transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  border-radius: 10px;
 }
 
 .purchases-list-container {
@@ -36,95 +62,85 @@
   flex: 1;
 }
 
-.pending-container {
-  /* removed fixed min/max heights */
-}
-
-.bought-container {
-  /* removed fixed min/max heights */
-}
-
 .droppable-area:hover,
 .droppable-area:focus-within {
   border-color: var(--border);
-  background: rgba(0,0,0,0.02);
-}
-
-body.dark-theme .droppable-area:hover {
-  background: rgba(255,255,255,0.02);
+  background: rgba(255, 255, 255, 0.015);
 }
 
 .clickable-row {
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.18s ease;
 }
 
 .clickable-row:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-body.dark-theme .clickable-row:hover {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: var(--bg-hover);
 }
 
 .bought-text {
   text-decoration: line-through;
   color: var(--text-secondary);
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
-/* Category tag */
 .pm-cat-tag {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
   margin-left: 0.5rem;
-  opacity: 0.7;
 }
 
-/* Fixed Total Sum */
 .pm-total-sum {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem 0.5rem;
+  padding: 0.75rem 0.5rem 0.25rem;
   margin-top: 0.5rem;
-  font-weight: 600;
+  font-weight: 500;
   border-top: 1px solid var(--border);
 }
 
 .pm-total-val {
   color: var(--accent);
   font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Check Button */
 .pm-check-btn {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   border-radius: 6px;
-  border: 2px solid var(--accent);
-  background: var(--bg-primary);
+  border: 1.5px solid var(--accent-border);
+  background: var(--bg-elevated);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: white;
-  font-size: 12px;
-  font-weight: bold;
+  color: var(--accent-contrast);
+  font-size: 11px;
+  font-weight: 700;
   padding: 0;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pm-check-btn:hover {
+  border-color: var(--accent);
 }
 
 .pm-check-btn.checked {
   background: var(--accent);
+  border-color: var(--accent);
 }
 
 .section-subtitle {
-  font-size: 1rem;
-  margin-top: 1.5rem;
-  color: var(--text-secondary);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin-top: 1.25rem;
+  color: var(--text-tertiary);
   border-bottom: 1px solid var(--border);
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.45rem;
 }
 
 /* Add Form */
@@ -136,11 +152,18 @@ body.dark-theme .clickable-row:hover {
 }
 
 .add-purchase-form input {
-  padding: 0.75rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg-primary);
+  padding: 0.68rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
   color: var(--text-primary);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.add-purchase-form input:focus {
+  border-color: var(--accent);
 }
 
 .price-input-wrapper {
@@ -164,10 +187,10 @@ body.dark-theme .clickable-row:hover {
 /* Edit Modal */
 .pm-modal-overlay {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.4);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  inset: 0;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -177,15 +200,23 @@ body.dark-theme .clickable-row:hover {
 
 .pm-modal {
   background: var(--bg-secondary);
+  border: 1px solid var(--border-strong);
   width: 90%;
   max-width: 400px;
   border-radius: 16px;
   padding: 1.5rem;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-lg), var(--glass-highlight);
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  gap: 1.4rem;
+  animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-modal-overlay,
+  .pm-modal {
+    animation: none;
+  }
 }
 
 .pm-modal-header {
@@ -195,68 +226,63 @@ body.dark-theme .clickable-row:hover {
 }
 
 .pm-modal-title {
-  font-size: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
   margin: 0;
-}
-
-.modal-close-btn {
-  font-size: 1.25rem;
-  color: var(--text-secondary);
 }
 
 .pm-modal-body {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .pm-input {
-  padding: 0.75rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg-primary);
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
   color: var(--text-primary);
-  font-size: 1rem;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.pm-input:focus {
+  border-color: var(--accent);
 }
 
 .pm-modal-footer {
   display: flex;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .pm-btn-delete {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid rgba(224, 108, 117, 0.25);
+  padding: 0.68rem 1rem;
+  border-radius: 10px;
   font-weight: 500;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease;
 }
 
 .pm-btn-delete:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(224, 108, 117, 0.2);
 }
 
 .pm-btn-save {
-  background: var(--accent);
-  color: white;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+  color: var(--accent-contrast);
+  padding: 0.68rem 1.4rem;
+  border-radius: 10px;
   font-weight: 600;
+  margin-left: auto;
+  transition: filter 0.2s ease;
 }
 
 .pm-btn-save:hover {
-  background: var(--accent-hover);
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  filter: brightness(0.9);
 }
 
 @media (max-width: 600px) {
@@ -265,7 +291,6 @@ body.dark-theme .clickable-row:hover {
   }
 }
 
-/* ── Mobile ── */
 @media (max-width: 768px) {
   .pm-header {
     flex-wrap: wrap;

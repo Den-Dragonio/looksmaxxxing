@@ -12,11 +12,12 @@
 }
 
 .toggle-btn {
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
+  padding: 0.48rem 1rem;
+  border-radius: 9px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-secondary);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .toggle-btn:hover {
@@ -24,9 +25,9 @@
 }
 
 .toggle-btn.active {
-  background-color: var(--bg-secondary);
-  color: var(--accent);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
 }
 
 @media (max-width: 600px) {

@@ -19,13 +19,6 @@ const INITIAL_DATA = {
   ]
 };
 
-const FREQ_LABELS = {
-  daily: 'Каждый день',
-  weekly: 'Раз в неделю',
-  biweekly: 'Раз в 2 недели',
-  custom: 'Кастом'
-};
-
 const generatePast14Days = () => {
   const dates = [];
   for (let i = 13; i >= 0; i--) {
@@ -50,16 +43,19 @@ const DATES = generatePast14Days();
 const TODAY_KEY = DATES[DATES.length - 1].key;
 
 const RoutineWidget = ({ category }) => {
-  const { showToast } = useAppContext();
+  const { showToast, t, syncRevision, syncRoutines } = useAppContext();
+  const FREQ_LABELS = t.routines.freq;
   const storageKey = `routine-${category}`;
-  
-  const [routines, setRoutines] = useState(() => {
+
+  const readStoredRoutines = () => {
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) return JSON.parse(raw);
     } catch (e) {}
     return INITIAL_DATA[category] || [];
-  });
+  };
+
+  const [routines, setRoutines] = useState(readStoredRoutines);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -74,6 +70,18 @@ const RoutineWidget = ({ category }) => {
   }, [routines, storageKey]);
 
   useEffect(() => {
+    if (syncRevision === 0) return;
+    setRoutines(readStoredRoutines());
+  }, [syncRevision, storageKey]);
+
+  const updateRoutinesAndSync = (updater) => {
+    const next = typeof updater === 'function' ? updater(routines) : updater;
+    setRoutines(next);
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    syncRoutines();
+  };
+
+  useEffect(() => {
     if (!modalOpen) return;
     const onKey = (e) => { if (e.key === 'Escape') closeModal(); };
     window.addEventListener('keydown', onKey);
@@ -81,7 +89,7 @@ const RoutineWidget = ({ category }) => {
   }, [modalOpen]);
 
   const toggleDay = (routineId, dateKey) => {
-    setRoutines(prev => prev.map(r => {
+    updateRoutinesAndSync(prev => prev.map(r => {
       if (r.id !== routineId) return r;
       const newHistory = { ...r.history };
       newHistory[dateKey] = !newHistory[dateKey];
@@ -112,39 +120,39 @@ const RoutineWidget = ({ category }) => {
     if (!title.trim()) return;
     
     if (editingId) {
-      setRoutines(prev => prev.map(r => 
+      updateRoutinesAndSync(prev => prev.map(r => 
         r.id === editingId ? { ...r, title, description: desc, freq } : r
       ));
-      showToast('Рутина обновлена');
+      showToast(t.routines.updatedToast);
     } else {
-      setRoutines(prev => [...prev, {
+      updateRoutinesAndSync(prev => [...prev, {
         id: Date.now().toString(),
         title,
         description: desc,
         freq,
         history: {}
       }]);
-      showToast('Рутина добавлена');
+      showToast(t.routines.addedToast);
     }
     closeModal();
   };
 
   const deleteRoutine = (id) => {
-    setRoutines(prev => prev.filter(r => r.id !== id));
-    showToast('Рутина удалена');
+    updateRoutinesAndSync(prev => prev.filter(r => r.id !== id));
+    showToast(t.routines.deletedToast);
     closeModal();
   };
 
   return (
     <div className="routine-widget">
-      <h2>Рутина</h2>
+      <h2>{t.routines.title}</h2>
       
       <div className="routine-list">
         {routines.map(routine => (
           <div key={routine.id} className="routine-item">
             <div className="routine-header">
               <h4>{routine.title}</h4>
-              <button className="routine-edit-btn" onClick={() => openModal(routine)}>edit</button>
+              <button className="routine-edit-btn" onClick={() => openModal(routine)}>{t.routines.edit}</button>
             </div>
             <p className="routine-desc">{routine.description}</p>
             
@@ -157,7 +165,7 @@ const RoutineWidget = ({ category }) => {
                   className={`routine-today-btn ${routine.history[TODAY_KEY] ? 'done' : ''}`}
                   onClick={() => toggleDay(routine.id, TODAY_KEY)}
                 >
-                  {routine.history[TODAY_KEY] ? '✓ Выполнено сегодня' : 'Выполнить сегодня'}
+                  {routine.history[TODAY_KEY] ? t.routines.doneToday : t.routines.markToday}
                 </button>
               </div>
 
@@ -185,7 +193,7 @@ const RoutineWidget = ({ category }) => {
       </div>
 
       <button className="routine-add-btn" onClick={() => openModal(null)}>
-        + Добавить
+        {t.routines.addBtn}
       </button>
 
       {/* Modal */}
@@ -193,24 +201,24 @@ const RoutineWidget = ({ category }) => {
         <div className="rw-modal-overlay" onClick={closeModal}>
           <div className="rw-modal" onClick={e => e.stopPropagation()}>
             <div className="rw-modal-header">
-              <h3 className="rw-modal-title">{editingId ? 'Редактировать рутину' : 'Новая рутина'}</h3>
+              <h3 className="rw-modal-title">{editingId ? t.routines.modalEdit : t.routines.modalNew}</h3>
               <button className="modal-close-btn" onClick={closeModal}>✕</button>
             </div>
             
             <div className="rw-modal-body">
               <div className="form-group">
-                <label>Заголовок</label>
+                <label>{t.routines.fieldTitle}</label>
                 <input 
                   type="text" 
                   value={title} 
                   onChange={e => setTitle(e.target.value)} 
                   onKeyDown={e => e.key === 'Enter' && saveRoutine()}
-                  placeholder="Название..."
+                  placeholder={t.routines.titlePlaceholder}
                 />
               </div>
               
               <div className="form-group">
-                <label>Описание применения</label>
+                <label>{t.routines.fieldDesc}</label>
                 <textarea 
                   value={desc} 
                   onChange={e => setDesc(e.target.value)}
@@ -220,18 +228,18 @@ const RoutineWidget = ({ category }) => {
                       saveRoutine();
                     }
                   }}
-                  placeholder="Детали..."
+                  placeholder={t.routines.descPlaceholder}
                   rows={3}
                 />
               </div>
               
               <div className="form-group">
-                <label>Как часто</label>
+                <label>{t.routines.fieldFreq}</label>
                 <select value={freq} onChange={e => setFreq(e.target.value)} className="rw-select">
-                  <option value="daily">Каждый день</option>
-                  <option value="weekly">Раз в неделю</option>
-                  <option value="biweekly">Раз в 2 недели</option>
-                  <option value="custom">Кастом</option>
+                  <option value="daily">{t.routines.freq.daily}</option>
+                  <option value="weekly">{t.routines.freq.weekly}</option>
+                  <option value="biweekly">{t.routines.freq.biweekly}</option>
+                  <option value="custom">{t.routines.freq.custom}</option>
                 </select>
               </div>
             </div>
@@ -239,12 +247,12 @@ const RoutineWidget = ({ category }) => {
             <div className="rw-modal-footer">
               {editingId && (
                 <button className="rw-btn-delete" onClick={() => deleteRoutine(editingId)}>
-                  Удалить
+                  {t.routines.delete}
                 </button>
               )}
               <div style={{flex: 1}}></div>
               <button className="rw-btn-save" onClick={saveRoutine}>
-                Сохранить
+                {t.routines.save}
               </button>
             </div>
           </div>

@@ -44,33 +44,30 @@ const loadAllRoutines = () => {
 };
 
 const HabitTracker = () => {
-  const { showToast } = useAppContext();
+  const { showToast, t, syncRevision, syncRoutines } = useAppContext();
   const [routines, setRoutines] = useState([]);
   const [visibleUids, setVisibleUids] = useState(null); // null = not loaded yet
   const [showModal, setShowModal] = useState(false);
 
-  // Load routines & selection on mount
-  useEffect(() => {
-    // Clean up stale data from old HABITS_POOL version
-    localStorage.removeItem('habit-tracker');
-
-    const loaded = loadAllRoutines();
-    setRoutines(loaded);
-
+  const loadVisibleFromStorage = useCallback((loadedRoutines) => {
     try {
       const saved = localStorage.getItem('habit-tracker-visible-v2');
       if (saved) {
         const parsed = JSON.parse(saved);
-        const validUids = loaded.map(r => r.uid);
-        // Only keep uids that still exist
-        setVisibleUids(parsed.filter(uid => validUids.includes(uid)));
-      } else {
-        setVisibleUids([]);
+        const validUids = loadedRoutines.map(r => r.uid);
+        return parsed.filter(uid => validUids.includes(uid));
       }
-    } catch (e) {
-      setVisibleUids([]);
-    }
+    } catch (e) {}
+    return [];
   }, []);
+
+  // Load routines & selection on mount and when cloud sync updates
+  useEffect(() => {
+    localStorage.removeItem('habit-tracker');
+    const loaded = loadAllRoutines();
+    setRoutines(loaded);
+    setVisibleUids(loadVisibleFromStorage(loaded));
+  }, [syncRevision, loadVisibleFromStorage]);
 
   // Persist visible uids whenever they change (but not before initial load)
   useEffect(() => {
@@ -94,13 +91,19 @@ const HabitTracker = () => {
 
   const toggleVisibility = (uid) => {
     if (visibleUids.includes(uid)) {
-      setVisibleUids(prev => prev.filter(v => v !== uid));
+      const next = visibleUids.filter(v => v !== uid);
+      setVisibleUids(next);
+      localStorage.setItem('habit-tracker-visible-v2', JSON.stringify(next));
+      syncRoutines();
     } else {
       if (visibleUids.length >= 5) {
-        showToast('Максимум 5 привычек на главной');
+        showToast(t.habits.maxToast);
         return;
       }
-      setVisibleUids(prev => [...prev, uid]);
+      const next = [...visibleUids, uid];
+      setVisibleUids(next);
+      localStorage.setItem('habit-tracker-visible-v2', JSON.stringify(next));
+      syncRoutines();
     }
   };
 
@@ -121,7 +124,7 @@ const HabitTracker = () => {
       <div className="habit-list">
         {visibleRoutines.length === 0 && (
           <p className="text-muted" style={{ textAlign: 'center', margin: '1.5rem 0', fontSize: '0.8rem' }}>
-            Нет привычек. Нажмите «Настроить».
+            {t.habits.empty}
           </p>
         )}
 
@@ -161,7 +164,7 @@ const HabitTracker = () => {
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.4rem' }}>
-        <button className="edit-btn" onClick={() => setShowModal(true)}>Настроить</button>
+        <button className="edit-btn" onClick={() => setShowModal(true)}>{t.habits.configure}</button>
       </div>
 
       {/* ── Modal ── */}
@@ -169,13 +172,13 @@ const HabitTracker = () => {
         <div className="ht-modal-overlay" onClick={closeModal}>
           <div className="ht-modal" onClick={e => e.stopPropagation()}>
             <div className="ht-modal-header">
-              <h3 className="ht-modal-title">Привычки</h3>
-              <button className="modal-close-btn" onClick={closeModal} aria-label="Закрыть">✕</button>
+              <h3 className="ht-modal-title">{t.habits.modalTitle}</h3>
+              <button className="modal-close-btn" onClick={closeModal} aria-label={t.todo.close}>✕</button>
             </div>
 
             {routines.length === 0 ? (
               <p className="text-muted" style={{ textAlign: 'center', margin: '2rem 0', fontSize: '0.9rem' }}>
-                Создайте рутины в разделах Волосы, Лицо, Тело или Другое.
+                {t.habits.emptyModal}
               </p>
             ) : (
               <ul className="ht-modal-list" style={{ marginTop: '1rem' }}>
@@ -195,7 +198,7 @@ const HabitTracker = () => {
               </ul>
             )}
 
-            <button className="ht-modal-done" onClick={closeModal}>Готово</button>
+            <button className="ht-modal-done" onClick={closeModal}>{t.habits.done}</button>
           </div>
         </div>,
         document.body

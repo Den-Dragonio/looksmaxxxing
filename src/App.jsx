@@ -9,6 +9,7 @@ import Purchases from './pages/Purchases';
 import Settings from './pages/Settings';
 import { AppProvider } from './context/AppContext';
 import ToastContainer from './components/Toast';
+import AuthModal from './components/AuthModal';
 import './styles/global.css';
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
           </Routes>
         </Layout>
       </Router>
+      <AuthModal />
       <ToastContainer />
     </AppProvider>
   );

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useAppContext } from '../context/AppContext';
 import './MiniTracker.css';
 
 const CAT_EMOJI = { hair: '💇‍♂️', face: '✨', body: '🏋️', other: '📝' };
@@ -44,6 +45,7 @@ const loadAllRoutines = () => {
 
 const MiniTracker = () => {
   const { pathname } = useLocation();
+  const { syncRevision } = useAppContext();
   const [dates] = useState(generatePast7Dates());
   const [stats, setStats] = useState([]);
 
@@ -92,7 +94,7 @@ const MiniTracker = () => {
     updateStats();
     const timer = setInterval(updateStats, 5000);
     return () => clearInterval(timer);
-  }, [dates, pathname]);
+  }, [dates, pathname, syncRevision]);
 
   // Hide on Home and Settings pages
   if (pathname === '/' || pathname === '/settings') {

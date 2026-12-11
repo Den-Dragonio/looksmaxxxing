@@ -60,26 +60,30 @@ const TickerTape = () => {
   }, []);
 
   const TapeContent = () => (
-    <div style={{display: 'flex'}}>
-      <span className="ticker-item">🕒 {time || '--:--:--'}</span>
-      <span className="ticker-item">📅 {date || '--.--.----'}</span>
+    <div style={{ display: 'flex', alignItems: 'center' }}>
+      <span className="ticker-item">
+        <span className="ticker-tag">BRU</span> {time || '--:--:--'}
+      </span>
+      <span className="ticker-item">
+        <span className="ticker-tag">DATE</span> {date || '--.--.----'}
+      </span>
       {rates ? (
         <>
-          <span className="ticker-item">💶 1 EUR = {rates.USD.toFixed(2)} $</span>
-          <span className="ticker-item">💶 1 EUR = {rates.UAH.toFixed(2)} ₴</span>
-          <span className="ticker-item">💵 1 USD = {(rates.UAH / rates.USD).toFixed(2)} ₴</span>
+          <span className="ticker-item"><span className="ticker-tag">EUR/USD</span> {rates.USD.toFixed(2)}</span>
+          <span className="ticker-item"><span className="ticker-tag">EUR/UAH</span> {rates.UAH.toFixed(2)}</span>
+          <span className="ticker-item"><span className="ticker-tag">USD/UAH</span> {(rates.UAH / rates.USD).toFixed(2)}</span>
         </>
       ) : (
         <>
-          <span className="ticker-item">💶 1 EUR = 1.15 $</span>
-          <span className="ticker-item">💶 1 EUR = 51.41 ₴</span>
-          <span className="ticker-item">💵 1 USD = 44.70 ₴</span>
+          <span className="ticker-item"><span className="ticker-tag">EUR/USD</span> 1.15</span>
+          <span className="ticker-item"><span className="ticker-tag">EUR/UAH</span> 51.41</span>
+          <span className="ticker-item"><span className="ticker-tag">USD/UAH</span> 44.70</span>
         </>
       )}
-      
+
       {todayTodos.length > 0 && (
         <span className="ticker-item ticker-todos">
-          🔥 Задачи на сегодня: {todayTodos.map(t => t.text).join(' • ')}
+          <span className="ticker-tag ticker-tag-gold">СЕГОДНЯ</span> {todayTodos.map(t => t.text).join(' • ')}
         </span>
       )}
     </div>

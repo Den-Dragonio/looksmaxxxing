@@ -4,17 +4,24 @@
   border-bottom: 1px solid var(--border);
   overflow: hidden;
   white-space: nowrap;
-  padding: 0.5rem 0;
+  padding: 0.45rem 0;
   display: flex;
   align-items: center;
   z-index: 50;
   flex-shrink: 0;
+  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
 }
 
 .ticker-tape {
   display: flex;
   width: max-content;
-  animation: ticker 25s linear infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ticker-tape {
+    animation: ticker 28s linear infinite;
+  }
 }
 
 .ticker-tape:hover {
@@ -22,11 +29,38 @@
 }
 
 .ticker-item {
-  display: inline-block;
-  padding: 0 4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 2.75rem;
   font-weight: 500;
-  font-size: 0.875rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
+  position: relative;
+}
+
+.ticker-item::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: var(--border-strong);
+}
+
+.ticker-tag {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.ticker-tag-gold {
+  color: var(--accent);
 }
 
 @keyframes ticker {

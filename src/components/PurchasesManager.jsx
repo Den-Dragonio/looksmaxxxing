@@ -3,16 +3,10 @@ import { createPortal } from 'react-dom';
 import { useAppContext } from '../context/AppContext';
 import './PurchasesManager.css';
 
-const CAT_LABELS = {
-  hair: 'волосы',
-  face: 'лицо',
-  body: 'тело',
-  other: 'другое'
-};
-
 const PurchasesManager = ({ category }) => {
-  const { showToast } = useAppContext();
-  const [items, setItems] = useState(() => {
+  const { showToast, t, syncRevision, syncSection } = useAppContext();
+  const CAT_LABELS = t.purchases.cats;
+  const readStoredPurchases = () => {
     try {
       const saved = localStorage.getItem('looksmaxxing_purchases');
       if (saved) {
@@ -21,7 +15,8 @@ const PurchasesManager = ({ category }) => {
       }
     } catch (e) {}
     return [];
-  });
+  };
+  const [items, setItems] = useState(readStoredPurchases);
   const [newItemName, setNewItemName] = useState('');
   const [newItemPrice, setNewItemPrice] = useState('');
   const [sortBy, setSortBy] = useState('time-asc'); // time-asc, time-desc, price-asc, price-desc
@@ -35,11 +30,20 @@ const PurchasesManager = ({ category }) => {
   // Drag state
   const [draggedItemId, setDraggedItemId] = useState(null);
 
-  // Note: Initial load is now done synchronously in useState to avoid StrictMode bugs
-  // Save to LocalStorage when items change
   useEffect(() => {
     localStorage.setItem('looksmaxxing_purchases', JSON.stringify(items));
   }, [items]);
+
+  useEffect(() => {
+    if (syncRevision === 0) return;
+    setItems(readStoredPurchases());
+  }, [syncRevision]);
+
+  const applyAndSync = (next) => {
+    setItems(next);
+    localStorage.setItem('looksmaxxing_purchases', JSON.stringify(next));
+    syncSection('purchases', { items: next });
+  };
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -60,10 +64,10 @@ const PurchasesManager = ({ category }) => {
       status: 'pending' // 'pending' or 'bought'
     };
     
-    setItems([...items, newItem]);
+    applyAndSync([...items, newItem]);
     setNewItemName('');
     setNewItemPrice('');
-    showToast('Покупка добавлена');
+    showToast(t.purchases.addedToast);
   };
 
   const openModal = (item) => {
@@ -82,16 +86,16 @@ const PurchasesManager = ({ category }) => {
     if (!editName.trim()) return;
     const numPrice = parseFloat(editPrice) || 0;
     
-    setItems(prev => prev.map(item => 
+    applyAndSync(items.map(item =>
       item.id === editingId ? { ...item, name: editName, price: numPrice } : item
     ));
-    showToast('Покупка обновлена');
+    showToast(t.purchases.updatedToast);
     closeModal();
   };
 
   const handleDeleteItem = (id) => {
-    setItems(items.filter(item => item.id !== id));
-    showToast('Покупка удалена');
+    applyAndSync(items.filter(item => item.id !== id));
+    showToast(t.purchases.deletedToast);
     closeModal();
   };
 
@@ -113,16 +117,17 @@ const PurchasesManager = ({ category }) => {
     if (!draggedItemId) return;
     
     let itemMoved = false;
-    setItems(prev => prev.map(item => {
+    const next = items.map(item => {
       if (item.id === draggedItemId && item.status !== targetStatus) {
         itemMoved = true;
         return { ...item, status: targetStatus };
       }
       return item;
-    }));
+    });
+    applyAndSync(next);
     
     if (itemMoved) {
-      showToast(targetStatus === 'bought' ? 'Перемещено в куплено' : 'Возвращено в покупки');
+      showToast(targetStatus === 'bought' ? t.purchases.movedToBought : t.purchases.movedToPending);
     }
     setDraggedItemId(null);
   };
@@ -149,14 +154,14 @@ const PurchasesManager = ({ category }) => {
 
   const renderTable = (listItems, isBought) => {
     if (listItems.length === 0) {
-      return <p className="text-muted text-center" style={{padding: '1rem', fontSize: '0.9rem'}}>Список пуст.</p>;
+      return <p className="text-muted text-center" style={{padding: '1rem', fontSize: '0.9rem'}}>{t.purchases.emptyList}</p>;
     }
     return (
       <table className="purchases-table">
         <thead>
           <tr>
-            <th>Наименование</th>
-            <th style={{textAlign: 'right'}}>Цена (€)</th>
+            <th>{t.purchases.colName}</th>
+            <th style={{textAlign: 'right'}}>{t.purchases.colPrice}</th>
           </tr>
         </thead>
         <tbody>
@@ -188,24 +193,24 @@ const PurchasesManager = ({ category }) => {
     <div className="purchases-manager">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
         <h3 className="section-title" style={{ margin: 0, padding: 0, border: 'none' }}>
-          Список покупок {category === 'all' ? '(Все)' : ''}
+          {t.purchases.title} {category === 'all' ? t.purchases.allSuffix : ''}
         </h3>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button 
-            className="action-button"
-            style={{ padding: '0.2rem 0.5rem', fontSize: '1rem', background: sortBy.startsWith('price') ? 'var(--accent)' : 'transparent', border: '1px solid var(--border)' }}
+        <div style={{ display: 'flex', gap: '0.4rem' }}>
+          <button
+            type="button"
+            className={`pm-sort-btn ${sortBy.startsWith('price') ? 'active' : ''}`}
             onClick={() => setSortBy(prev => prev === 'price-desc' ? 'price-asc' : 'price-desc')}
-            title="Сортировка по цене"
+            title={t.purchases.sortPrice}
           >
-            {sortBy === 'price-desc' ? '💶⬇️' : '💶⬆️'}
+            € {sortBy === 'price-desc' ? '↓' : '↑'}
           </button>
-          <button 
-            className="action-button"
-            style={{ padding: '0.2rem 0.5rem', fontSize: '1rem', background: sortBy.startsWith('time') ? 'var(--accent)' : 'transparent', border: '1px solid var(--border)' }}
+          <button
+            type="button"
+            className={`pm-sort-btn ${sortBy.startsWith('time') ? 'active' : ''}`}
             onClick={() => setSortBy(prev => prev === 'time-desc' ? 'time-asc' : 'time-desc')}
-            title="Сортировка по времени"
+            title={t.purchases.sortTime}
           >
-            {sortBy === 'time-desc' ? '🕒⬇️' : '🕒⬆️'}
+            ◷ {sortBy === 'time-desc' ? '↓' : '↑'}
           </button>
         </div>
       </div>
@@ -221,14 +226,14 @@ const PurchasesManager = ({ category }) => {
 
       {/* FIXED TOTAL SUM */}
       <div className="pm-total-sum">
-        <span>Итого:</span>
+        <span>{t.purchases.total}</span>
         <span className="pm-total-val">{pendingSum.toFixed(2)} €</span>
       </div>
 
       <form className="add-purchase-form" onSubmit={handleAddItem}>
         <input 
           type="text" 
-          placeholder="Название (например, Миноксидил)" 
+          placeholder={t.purchases.namePlaceholder}
           value={newItemName}
           onChange={(e) => setNewItemName(e.target.value)}
           required
@@ -238,19 +243,19 @@ const PurchasesManager = ({ category }) => {
             type="number" 
             step="0.01" 
             min="0"
-            placeholder="Цена" 
+            placeholder={t.purchases.pricePlaceholder}
             value={newItemPrice}
             onChange={(e) => setNewItemPrice(e.target.value)}
             required
           />
           <span className="currency-symbol">€</span>
         </div>
-        <button type="submit" className="action-button">Добавить</button>
+        <button type="submit" className="action-button">{t.purchases.add}</button>
       </form>
 
       {/* BOUGHT LIST - DROPPABLE */}
       <hr style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '1rem 0' }} />
-      <h4 className="section-subtitle mt-2" style={{ borderBottom: 'none', paddingBottom: 0 }}>Уже куплено</h4>
+      <h4 className="section-subtitle mt-2" style={{ borderBottom: 'none', paddingBottom: 0 }}>{t.purchases.boughtTitle}</h4>
       <div 
         className="purchases-list-container bought-container droppable-area custom-scrollbar"
         onDragOver={handleDragOver}
@@ -262,7 +267,7 @@ const PurchasesManager = ({ category }) => {
       {/* FIXED BOUGHT TOTAL SUM */}
       {boughtSum > 0 && (
         <div className="pm-total-sum" style={{marginTop: '0.5rem'}}>
-          <span>Всего потрачено:</span>
+          <span>{t.purchases.totalSpent}</span>
           <span className="pm-total-val" style={{color: 'var(--text-secondary)'}}>{boughtSum.toFixed(2)} €</span>
         </div>
       )}
@@ -272,14 +277,14 @@ const PurchasesManager = ({ category }) => {
         <div className="pm-modal-overlay" onClick={closeModal}>
           <div className="pm-modal" onClick={e => e.stopPropagation()}>
             <div className="pm-modal-header">
-              <h3 className="pm-modal-title">Редактировать покупку</h3>
+              <h3 className="pm-modal-title">{t.purchases.modalTitle}</h3>
               <button className="modal-close-btn" onClick={closeModal}>✕</button>
             </div>
             
             <div className="pm-modal-body">
               <input 
                 type="text" 
-                placeholder="Название"
+                placeholder={t.purchases.modalNamePlaceholder}
                 value={editName} 
                 onChange={e => setEditName(e.target.value)} 
                 onKeyDown={e => e.key === 'Enter' && saveEdit()}
@@ -287,7 +292,7 @@ const PurchasesManager = ({ category }) => {
               />
               <input 
                 type="number" 
-                placeholder="Цена (€)"
+                placeholder={t.purchases.modalPricePlaceholder}
                 value={editPrice} 
                 onChange={e => setEditPrice(e.target.value)} 
                 onKeyDown={e => e.key === 'Enter' && saveEdit()}
@@ -296,9 +301,9 @@ const PurchasesManager = ({ category }) => {
             </div>
 
             <div className="pm-modal-footer">
-              <button className="pm-btn-delete" onClick={() => handleDeleteItem(editingId)}>Удалить</button>
+              <button className="pm-btn-delete" onClick={() => handleDeleteItem(editingId)}>{t.purchases.delete}</button>
               <div style={{flex: 1}}></div>
-              <button className="pm-btn-save" onClick={saveEdit}>Сохранить</button>
+              <button className="pm-btn-save" onClick={saveEdit}>{t.purchases.save}</button>
             </div>
           </div>
         </div>,

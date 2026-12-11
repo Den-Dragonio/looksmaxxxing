@@ -1,16 +1,23 @@
 .settings-content {
   display: grid;
   grid-template-columns: 1fr 2fr;
-  gap: 2rem;
+  gap: 1.75rem;
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
 }
 
-.settings-left, .settings-right {
+.settings-left,
+.settings-right {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+.settings-left h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
 }
 
 @media (max-width: 768px) {
@@ -23,16 +30,21 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  background: var(--bg-primary);
-  border-radius: 12px;
-  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow), var(--glass-highlight);
+  overflow: hidden;
 }
 
 .settings-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem;
+  gap: 1.5rem;
+  padding: 1.35rem 1.5rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -41,28 +53,144 @@
 }
 
 .settings-info h3 {
-  font-size: 1.125rem;
-  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0 0 0.3rem 0;
   color: var(--text-primary);
 }
 
 .settings-info p {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.84rem;
 }
 
 .settings-select {
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg-secondary);
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
   color: var(--text-primary);
-  font-size: 1rem;
+  font-size: 0.9rem;
+  font-family: inherit;
   cursor: pointer;
   outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.settings-select:focus {
+  border-color: var(--accent);
 }
 
 .settings-select:disabled {
-  opacity: 0.7;
+  opacity: 0.55;
   cursor: not-allowed;
 }
+
+.settings-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.settings-auth-btn {
+  padding: 0.6rem 1.05rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, background-color 0.2s ease, filter 0.2s ease;
+}
+
+.settings-auth-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--bg-hover);
+}
+
+.settings-auth-btn.primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.settings-auth-btn.primary:hover {
+  filter: brightness(0.9);
+}
+
+.settings-account-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.settings-avatar-img,
+.settings-avatar-fallback {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.settings-avatar-img {
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+}
+
+.settings-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.settings-account-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.settings-logout-btn {
+  padding: 0.5rem 0.95rem;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid rgba(224, 108, 117, 0.25);
+  font-size: 0.82rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.settings-logout-btn:hover {
+  background: rgba(224, 108, 117, 0.2);
+}
+
+.settings-gym-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.62rem 1.15rem;
+  border-radius: 10px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+}
+
+.settings-gym-link:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+

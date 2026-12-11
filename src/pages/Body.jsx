@@ -1,13 +1,16 @@
 import React from 'react';
+import { useAppContext } from '../context/AppContext';
 import PurchasesManager from '../components/PurchasesManager';
 import RoutineWidget from '../components/RoutineWidget';
 
 const Body = () => {
+  const { t } = useAppContext();
+
   return (
     <div className="page-container">
       <header className="page-header">
-        <h1>Тело</h1>
-        <p className="text-muted">Тренировки, питание, тату</p>
+        <h1>{t.pages.body.title}</h1>
+        <p className="text-muted">{t.pages.body.sub}</p>
       </header>
       
       <div className="dashboard-content" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1.5rem', alignItems: 'start', flex: 1, minHeight: 0 }}>
