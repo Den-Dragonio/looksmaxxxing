@@ -1,15 +1,15 @@
-const CACHE_NAME = 'looksmax-noir-cache-v1';
+const CACHE_NAME = 'looksmax-noir-cache-v2';
 const BASE_PATH = new URL(self.registration.scope).pathname;
 
 const APP_SHELL_URLS = [
   BASE_PATH,
   `${BASE_PATH}index.html`,
-  `${BASE_PATH}manifest.json?v=1`,
-  `${BASE_PATH}favicon.svg`,
-  `${BASE_PATH}favicon.png?v=1`,
-  `${BASE_PATH}logo192.png?v=1`,
-  `${BASE_PATH}logo512.png?v=1`,
-  `${BASE_PATH}apple-touch-icon.png?v=1`,
+  `${BASE_PATH}manifest.json?v=2`,
+  `${BASE_PATH}favicon.svg?v=2`,
+  `${BASE_PATH}favicon.png?v=2`,
+  `${BASE_PATH}logo192.png?v=2`,
+  `${BASE_PATH}logo512.png?v=2`,
+  `${BASE_PATH}apple-touch-icon.png?v=2`,
   `${BASE_PATH}icons/nav-home.png`,
   `${BASE_PATH}icons/nav-hair.png`,
   `${BASE_PATH}icons/nav-face.png`,
