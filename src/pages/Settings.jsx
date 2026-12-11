@@ -1,6 +1,12 @@
-import React from 'react';
-import { ExternalLink } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ExternalLink, Download } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
+import {
+  canTriggerPwaInstall,
+  isPwaStandalone,
+  subscribePwaInstall,
+  triggerPwaInstall,
+} from '../utils/pwaInstall';
 import './Settings.css';
 
 const GYM_APP_URL = 'https://den-dragonio.github.io/Gym-App/#/';
@@ -22,6 +28,18 @@ const Settings = () => {
     setLanguage,
     t,
   } = useAppContext();
+
+  const [pwaInstallReady, setPwaInstallReady] = useState(() => canTriggerPwaInstall());
+  const [pwaStandalone, setPwaStandalone] = useState(() => isPwaStandalone());
+
+  useEffect(() => {
+    setPwaInstallReady(canTriggerPwaInstall());
+    setPwaStandalone(isPwaStandalone());
+    return subscribePwaInstall(() => {
+      setPwaInstallReady(canTriggerPwaInstall());
+      setPwaStandalone(isPwaStandalone());
+    });
+  }, []);
 
   const handleThemeChange = (e) => {
     const next = e.target.value;
@@ -176,6 +194,30 @@ const Settings = () => {
                 <ExternalLink size={15} strokeWidth={1.75} aria-hidden="true" />
               </a>
             </li>
+
+            {(pwaInstallReady || pwaStandalone) && (
+              <li className="settings-item">
+                <div className="settings-info">
+                  <h3>{t.settings.pwaTitle}</h3>
+                  <p className="text-muted">
+                    {pwaStandalone ? t.settings.pwaSubInstalled : t.settings.pwaSubInstall}
+                  </p>
+                </div>
+                {pwaStandalone ? (
+                  <span className="settings-pwa-badge">{t.settings.pwaInstalledBadge}</span>
+                ) : (
+                  <button
+                    type="button"
+                    className="settings-auth-btn primary"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
+                    onClick={() => triggerPwaInstall()}
+                  >
+                    <Download size={15} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{t.settings.pwaInstallBtn}</span>
+                  </button>
+                )}
+              </li>
+            )}
 
             <li className="settings-item">
               <div className="settings-info">

@@ -72,14 +72,17 @@ export const AppProvider = ({ children }) => {
     localStorage.setItem('looksmaxxing_theme', theme);
 
     const applyTheme = (isDark) => {
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (isDark) {
         document.body.classList.add('dark-theme');
         document.body.classList.remove('light-theme');
         document.documentElement.style.colorScheme = 'dark';
+        if (themeMeta) themeMeta.setAttribute('content', '#050506');
       } else {
         document.body.classList.remove('dark-theme');
         document.body.classList.add('light-theme');
         document.documentElement.style.colorScheme = 'light';
+        if (themeMeta) themeMeta.setAttribute('content', '#fafafa');
       }
     };
 

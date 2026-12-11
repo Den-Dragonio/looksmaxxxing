@@ -193,4 +193,15 @@
   border-color: var(--accent);
 }
 
+.settings-pwa-badge {
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+
 
