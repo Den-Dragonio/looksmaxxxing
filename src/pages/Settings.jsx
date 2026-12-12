@@ -94,7 +94,7 @@ const Settings = () => {
   const avatarInitial = (authUser?.username?.[0] || 'U').toUpperCase();
 
   return (
-    <div className="page-container">
+    <div className="page-container settings-page">
       <header className="page-header">
         <h1>{t.pages.settings.title}</h1>
         <p className="text-muted">{t.pages.settings.sub}</p>

@@ -153,6 +153,7 @@ body.light-theme .app-container {
 
 .main-content {
   flex: 1;
+  min-height: 0;
   padding: 1.75rem 2.25rem;
   overflow-y: auto;
   position: relative;
